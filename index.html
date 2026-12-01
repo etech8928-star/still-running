@@ -40,6 +40,8 @@ h1{font-family:var(--f-display);font-weight:600;font-size:clamp(36px,5.2vw,56px)
 .btn:focus-visible,.seg:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #play{width:44px;height:44px;justify-content:center;padding:0}
 #play svg{width:16px;height:16px;fill:var(--fg)}
+#rec svg{width:12px;height:12px;fill:var(--red)}
+.btn:disabled{opacity:.75;cursor:default}
 #scrub{flex:1 1 240px;min-width:0;accent-color:var(--amber)}
 .readout{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:var(--f-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .readout b{color:var(--fg);font-weight:500}
@@ -102,6 +104,7 @@ h2{font-family:var(--f-display);font-weight:600;font-size:26px;margin:0;line-hei
       <span>Orbit <b id="orb">0°</b></span>
       <span><b id="mode">Time-lapse</b></span>
     </div>
+    <button class="btn" id="rec" type="button" title="Plays the 20 s from the start and saves it as a video file. Keep this tab open while it records."><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg><span id="recLbl">Download video</span></button>
   </div>
 
   <div class="segments">
@@ -534,10 +537,11 @@ const segs=[...document.querySelectorAll('.seg')],cards=[...document.querySelect
 const SHOTS=[[0,4.5],[4.5,9],[9,13.5],[13.5,20]];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let t=reduce?18:0,playing=!reduce,last=null,dirty=true;
+let rec=null;const RW=1280,RH=536; // video file size while recording (2.39:1, even numbers for the encoder)
 const shotAt=t=>t<4.5?0:t<9?1:t<13.5?2:3;
 const fmt=t=>'00:'+Math.min(t,T).toFixed(1).padStart(4,'0');
 function setPlaying(p){playing=p;last=null;icon.setAttribute('d',p?'M3 2h4v12H3zM9 2h4v12H9z':'M4 2l10 6-10 6z');playBtn.setAttribute('aria-label',p?'Pause':'Play')}
-function seek(x){t=clamp(x,0,T-.001);dirty=true}
+function seek(x){if(rec)return;t=clamp(x,0,T-.001);dirty=true}
 function sync(){
   scrub.value=t.toFixed(2);tc.textContent=fmt(t)+' / 00:20.0';
   yr.textContent=Math.min(2026,Math.floor(2004+(simPhase(t)-.75)/14.5*22));
@@ -548,19 +552,79 @@ function sync(){
   cards.forEach(c=>c.classList.toggle('on',+c.dataset.shot===sh));
 }
 function resize(){
-  const r=stage.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(window.devicePixelRatio||1,1.5);
-  if(renderer){renderer.setPixelRatio(dpr);renderer.setSize(r.width,r.height,false)}
-  if(post){post.composer.setPixelRatio(dpr);post.composer.setSize(r.width,r.height);post.bokeh.uniforms.aspect.value=r.width/r.height;post.grade.uniforms.uRes.value.set(r.width*dpr,r.height*dpr)}
-  fx.width=Math.round(r.width*dpr);fx.height=Math.round(r.height*dpr);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();dirty=true;
+  const r=stage.getBoundingClientRect();if(!r.width)return;
+  // while recording, render at a fixed size so the file is sharp on any screen
+  const dpr=rec?1:Math.min(window.devicePixelRatio||1,1.5),W=rec?RW:r.width,H=rec?RH:r.height;
+  if(renderer){renderer.setPixelRatio(dpr);renderer.setSize(W,H,false)}
+  if(post){post.composer.setPixelRatio(dpr);post.composer.setSize(W,H);post.bokeh.uniforms.aspect.value=W/H;post.grade.uniforms.uRes.value.set(W*dpr,H*dpr)}
+  fx.width=Math.round(W*dpr);fx.height=Math.round(H*dpr);camera.aspect=W/H;camera.updateProjectionMatrix();dirty=true;
 }
 new ResizeObserver(resize).observe(stage);resize();
 let lastFrame=-1;
 function tick(ts){
-  if(playing){if(last!=null){t+=(ts-last)/1000;if(t>=T)t%=T}last=ts}
+  if(playing){if(last!=null){t+=(ts-last)/1000;if(t>=T){if(rec){t=T-.001;dirty=true}else t%=T}}last=ts}
   const fr=Math.floor(t*24); // film cadence: a new image only every 1/24 s
-  if(dirty||fr!==lastFrame){draw(fr/24);sync();dirty=false;lastFrame=fr}
+  if(dirty||fr!==lastFrame){draw(fr/24);composeRec();sync();dirty=false;lastFrame=fr}
+  if(rec&&!rec.stopping){recLbl.textContent='Recording… '+Math.max(0,Math.ceil(T-t))+' s';if(t>=T-.002)stopRec()}
   requestAnimationFrame(tick);
 }
+
+/* ---------- download video: play 0–20 s once and record it to a file ---------- */
+const recBtn=$('#rec'),recLbl=$('#recLbl');
+function pickType(){
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return null;
+  for(const m of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;
+  return '';
+}
+function recNote(msg){recLbl.textContent=msg;setTimeout(()=>{if(!rec)recLbl.textContent='Download video'},2600)}
+// draw the 3D frame plus the film overlay into the canvas being recorded (same task as the render, so the WebGL image is still there)
+function composeRec(){if(rec&&!rec.stopping){rec.ctx.drawImage(cv,0,0,RW,RH);rec.ctx.drawImage(fx,0,0,RW,RH)}}
+function startRec(){
+  if(rec)return;
+  const type=pickType();
+  if(type===null||!renderer){recNote('Not supported in this browser');return}
+  const c=document.createElement('canvas');c.width=RW;c.height=RH;
+  const ctx=c.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,RW,RH);
+  let mr;
+  try{mr=new MediaRecorder(c.captureStream(24),Object.assign({videoBitsPerSecond:8e6},type?{mimeType:type}:{}))}
+  catch(_){recNote('Not supported in this browser');return}
+  const chunks=[];
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{
+    const mt=mr.mimeType||type||'video/webm',blob=new Blob(chunks,{type:mt.split(';')[0]});
+    rec=null;resize();recBtn.disabled=playBtn.disabled=scrub.disabled=false;
+    saveVideo(blob,'still-running.'+(/mp4/.test(mt)?'mp4':'webm'));
+  };
+  rec={ctx,mr,stopping:false};
+  resize();t=0;lastFrame=-1;dirty=true;setPlaying(true);
+  recBtn.disabled=playBtn.disabled=scrub.disabled=true;
+  mr.start(1000);
+}
+// inside Claude the page saves through the viewer's download prompt; anywhere else (GitHub Pages, a local file) through a normal download link
+async function saveVideo(blob,name){
+  let dl=null;
+  if(window.claude&&window.claude.use){recLbl.textContent='Saving…';try{dl=await window.claude.use('downloads')}catch(_){dl=null}}
+  if(dl){
+    try{await dl.save({filename:name,data:blob});recNote('Saved')}
+    catch(e){recNote(e&&e.code==='declined'?'Not saved':'Could not save here')}
+    return;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);recNote('Saved');
+}
+function stopRec(){
+  rec.stopping=true;setPlaying(false);recLbl.textContent='Preparing file…';
+  const mr=rec.mr;setTimeout(()=>mr.stop(),200);
+}
+recBtn.addEventListener('click',startRec);
+// if the person switches apps or tabs mid-recording, pause the file too, so it holds no frozen gap
+document.addEventListener('visibilitychange',()=>{
+  if(!rec||rec.stopping)return;
+  if(document.hidden){if(rec.mr.state==='recording')rec.mr.pause();setPlaying(false)}
+  else{setPlaying(true);if(rec.mr.state==='paused')rec.mr.resume()}
+});
+
 setPlaying(playing);requestAnimationFrame(tick);
 playBtn.addEventListener('click',()=>setPlaying(!playing));
 scrub.addEventListener('input',()=>seek(+scrub.value));
@@ -585,12 +649,11 @@ document.querySelectorAll('.copy-short').forEach(btn=>{
   });
 });
 addEventListener('keydown',ev=>{
-  if(ev.target.closest&&ev.target.closest('input,button,textarea'))return;
+  if(rec||(ev.target.closest&&ev.target.closest('input,button,textarea')))return;
   if(ev.code==='Space'){ev.preventDefault();setPlaying(!playing)}
   else if(ev.key==='ArrowRight')seek(t+.5);else if(ev.key==='ArrowLeft')seek(t-.5);
 });
 })();
 </script>
-
 </body>
 </html>
