@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A 20-second 3D animatic of an old ThinkPad outlasting four newer laptops, with a 360-degree orbit and a 35mm film look.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Still Running</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: a grading-suite page. Letterboxed 2.39:1 frame on top, transport bar under it, shot sheet below. */
+:root{
+  --bg:#15120f;--panel:#1f1b17;--line:#3a3129;--fg:#efe6da;--muted:#a8998b;
+  --amber:#e3a65c;   /* UI accent, from the film's sunset grade */
+  --red:#e2382c;     /* reserved for the TrackPoint */
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 40px}
+.eyebrow,.lbl,.meta{font-family:var(--f-mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.eyebrow{color:var(--amber)}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(36px,5.2vw,56px);line-height:1;margin:6px 0 0;letter-spacing:-.01em;text-wrap:balance}
+.logline{max-width:60ch;color:var(--muted);margin:0}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:3px;overflow:hidden;line-height:0;aspect-ratio:2.39/1;max-width:100%}
+.stage canvas{display:block;width:100%;height:100%}
+#fx{position:absolute;inset:0;pointer-events:none}
+.stage .fallback{position:absolute;inset:0;display:grid;place-items:center;line-height:1.5;color:var(--muted);padding:16px;text-align:center}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.btn{font:500 13px var(--f-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.seg:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#play{width:44px;height:44px;justify-content:center;padding:0}
+#play svg{width:16px;height:16px;fill:var(--fg)}
+#scrub{flex:1 1 240px;min-width:0;accent-color:var(--amber)}
+.readout{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:var(--f-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.readout b{color:var(--fg);font-weight:500}
+.segments{display:flex;gap:4px}
+.seg{flex:var(--d) 1 0;min-width:0;position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:3px;color:var(--muted);text-align:left;padding:8px 10px;font:12px var(--f-mono);cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
+.seg .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(227,166,92,.17)}
+.seg span{position:relative}
+.seg.on{color:var(--fg);border-color:var(--amber)}
+.sheet{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+h2{font-family:var(--f-display);font-weight:600;font-size:26px;margin:0;line-height:1.1}
+.sheet-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px}
+.sheet-head p{margin:0;color:var(--muted);max-width:62ch}
+.always{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.always>div{border-left:2px solid var(--amber);padding:2px 0 2px 14px;min-width:0}
+.always p{margin:4px 0 0}
+.lbl{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .2s}
+.card.on{border-color:var(--amber)}
+.card.whole{grid-column:1/-1}
+.card h3{font-family:var(--f-display);font-weight:600;font-size:21px;margin:0;line-height:1.15}
+.meta{color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px}
+.card p{margin:0;font-size:14px}
+.cam{color:var(--amber);font-family:var(--f-mono);font-size:12px}
+.card .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.note{color:var(--muted);font-size:13px;margin:0}
+.free{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.free ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.free li{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.free li p{margin:0;font-size:14px}
+.free .neg{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.free .acts{margin-top:auto}
+.tips{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80ch;display:flex;flex-direction:column;gap:4px}
+@media (max-width:760px){.free ol{grid-template-columns:1fr}}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.cards,.always{grid-template-columns:1fr}.seg .lab{display:none}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">3D animatic · 20 s · 35mm film look · 24 fps · 360° orbit</div>
+      <h1>Still Running</h1>
+    </div>
+    <p class="logline">One worn black ThinkPad stays on the desk while twenty-two years and four newer laptops pass by, and the camera circles the desk once. A storyboard for timing the shots before you generate the real footage.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="film" role="img" aria-label="3D scene: the camera circles a desk with an old black laptop while days, seasons and newer laptops pass around it"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="transport">
+    <button class="btn" id="play" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+    <input id="scrub" type="range" min="0" max="20" step="0.01" value="0" aria-label="Timeline position">
+    <div class="readout">
+      <span>TC <b id="tc">00:00.0</b></span>
+      <span>Story year <b id="yr">2004</b></span>
+      <span>Orbit <b id="orb">0°</b></span>
+      <span><b id="mode">Time-lapse</b></span>
+    </div>
+  </div>
+
+  <div class="segments">
+    <button class="seg" type="button" style="--d:4.5"><span class="fill"></span><span>1<span class="lab"> · Grey 2000s</span></span></button>
+    <button class="seg" type="button" style="--d:4.5"><span class="fill"></span><span>2<span class="lab"> · Silver aluminum</span></span></button>
+    <button class="seg" type="button" style="--d:4.5"><span class="fill"></span><span>3<span class="lab"> · Glossy teal</span></span></button>
+    <button class="seg" type="button" style="--d:6.5"><span class="fill"></span><span>4<span class="lab"> · Sunrise, white ultrabook</span></span></button>
+  </div>
+
+  <section class="sheet">
+    <div class="sheet-head">
+      <h2>Shot sheet</h2>
+      <p>The whole film fits in one 20-second generation on models that allow it. Otherwise make four clips from the same reference still and cut them on the orbit angles below. Copy gives the full prompt: style line, the shot, then the anchor line.</p>
+    </div>
+    <div class="always">
+      <div><span class="lbl">Style line · every shot</span><p id="styleLine">Shot on 35mm motion picture film (Kodak Vision3 500T look), anamorphic 2.39:1, 24fps, photochemical print. One continuous, slow 360° orbit around the desk on a motion-control rig, easing in and out. Shallow depth of field with oval anamorphic bokeh, red halation around bright highlights, organic film grain, slight gate weave and exposure flicker, occasional dust specks, lifted printed blacks. Teal shadows, warm amber highlights, cool blue nights and a single saturated red accent. No on-screen text.</p></div>
+      <div><span class="lbl">Anchor line · every shot</span><p id="anchorLine">In the center of the desk, a worn matte-black laptop with scuffed corners, faded stickers on the back of its lid and a glowing red pointing stick in the center of its keyboard sits perfectly still and identical in every frame, its screen softly lit.</p></div>
+    </div>
+    <div class="cards">
+      <article class="card whole" data-shot="-1">
+        <div class="meta"><span>Whole film · 00:00–00:20</span><span>one 20 s generation</span></div>
+        <h3>Single-clip version</h3>
+        <p class="prompt">Time-lapse in a modern open-plan office while the camera makes one full slow orbit around a wooden desk. Days and nights flash past the large windows, with snowy winters and green summers, and office workers are motion-blurred streaks. Beside the black laptop, newer laptops arrive, flicker, die and are taken away: a thick grey 2000s laptop, a thin silver aluminum one, a glossy teal one. Background monitors upgrade, desks get rearranged, and a small plant grows into a large bush. As the orbit returns to the front, the time-lapse slows to real time at sunrise, low golden light crosses the desk, a white ultrabook sits beside the unchanged black laptop, and its red pointing stick pulses softly like a heartbeat.</p>
+        <div class="acts"><button class="btn jump" type="button">Play from start</button><button class="btn copy" type="button">Copy prompt</button></div>
+      </article>
+      <article class="card" data-shot="0">
+        <div class="meta"><span>Shot 1 · 00:00–00:04.5</span><span>gen 5 s</span></div>
+        <h3>Grey 2000s laptop</h3>
+        <p class="cam">Camera: orbit 0° → 45°, from the front toward the right</p>
+        <p class="prompt">Time-lapse: days and nights flicker past the large windows. Beside the black laptop, a thick grey plastic 2000s laptop with a boxy 4:3 screen drops into place, works, its screen flickers and goes dark, and it is lifted away. A small seedling sits in a terracotta pot at the edge of the desk. Office workers are motion-blurred streaks; bulky beige monitors sit on the desks around the room.</p>
+        <div class="acts"><button class="btn jump" type="button">Play shot</button><button class="btn copy" type="button">Copy prompt</button></div>
+      </article>
+      <article class="card" data-shot="1">
+        <div class="meta"><span>Shot 2 · 00:04.5–00:09</span><span>gen 5 s</span></div>
+        <h3>Silver aluminum laptop</h3>
+        <p class="cam">Camera: orbit 45° → 165°, past the side and behind the laptops</p>
+        <p class="prompt">Time-lapse continues through a snowy winter. A thin silver aluminum laptop arrives beside the black laptop, works, flickers, dies and is taken away. The camera passes behind the desk and reveals faded stickers on the back of the black laptop's lid. Monitors around the room become slim flat panels and the desks are rearranged. The plant is now a medium shrub.</p>
+        <div class="acts"><button class="btn jump" type="button">Play shot</button><button class="btn copy" type="button">Copy prompt</button></div>
+      </article>
+      <article class="card" data-shot="2">
+        <div class="meta"><span>Shot 3 · 00:09–00:13.5</span><span>gen 5 s</span></div>
+        <h3>Glossy teal laptop</h3>
+        <p class="cam">Camera: orbit 165° → 290°, from behind round the left side</p>
+        <p class="prompt">Seasons keep cycling. A glossy teal consumer laptop arrives beside the black laptop, flickers, dies and is removed. The desks around the room are rearranged again, now with wide monitors. The plant has become a full, leafy bush that passes close to the lens.</p>
+        <div class="acts"><button class="btn jump" type="button">Play shot</button><button class="btn copy" type="button">Copy prompt</button></div>
+      </article>
+      <article class="card" data-shot="3">
+        <div class="meta"><span>Shot 4 · 00:13.5–00:20</span><span>gen 6–7 s</span></div>
+        <h3>Sunrise, white ultrabook</h3>
+        <p class="cam">Camera: orbit 290° → 360°, slows and pushes in to the front</p>
+        <p class="prompt">The orbit and the time-lapse slow together into real time at sunrise. Low golden light falls through the windows across the desk. A sleek white ultrabook now sits beside the unchanged black laptop. The office is empty and still. The camera settles in front, close on the black laptop, and its red pointing stick pulses softly like a heartbeat.</p>
+        <div class="acts"><button class="btn jump" type="button">Play shot</button><button class="btn copy" type="button">Copy prompt</button></div>
+      </article>
+    </div>
+    <p class="note">Space plays and pauses. Left and right arrows step half a second. If you cut four clips, match the camera angle at each cut so the orbit reads as one move.</p>
+  </section>
+
+  <section class="free">
+    <div class="sheet-head">
+      <h2>Short prompts for free tiers</h2>
+      <p>For Kling, Hailuo or Luma free plans: one action per 5-second clip, under 60 words each. Copy gives exactly the text shown.</p>
+    </div>
+    <ol>
+      <li><div class="meta"><span>Step 0 · reference image</span><span>text to image</span></div>
+        <p class="short">Photorealistic 35mm film still, anamorphic widescreen. A worn matte-black laptop with a glowing red pointing stick in its keyboard sits open on a wooden desk in a modern open-plan office. Screen softly lit, large windows behind at dusk, small seedling in a terracotta pot on the desk. Warm amber light, shallow depth of field, film grain.</p>
+        <div class="acts"><button class="btn copy-short" type="button">Copy prompt</button></div></li>
+      <li><div class="meta"><span>Clip 1 · 5 s · from the image</span><span>orbit right</span></div>
+        <p class="short">Time-lapse, 35mm film look. The camera slowly orbits right around the desk. The worn black laptop stays perfectly still. Beside it, a thick grey 2000s laptop's screen flickers and goes dark. Day and night flash past the windows; office workers are motion-blurred streaks.</p>
+        <div class="acts"><button class="btn copy-short" type="button">Copy prompt</button></div></li>
+      <li><div class="meta"><span>Clip 2 · 5 s · from clip 1's last frame</span><span>orbit behind</span></div>
+        <p class="short">Time-lapse, 35mm film look. The camera keeps orbiting behind the desk, revealing faded stickers on the back of the black laptop's lid. A thin silver laptop beside it flickers and goes dark. Snow falls outside the windows. The potted plant grows taller.</p>
+        <div class="acts"><button class="btn copy-short" type="button">Copy prompt</button></div></li>
+      <li><div class="meta"><span>Clip 3 · 5 s · from clip 2's last frame</span><span>orbit left</span></div>
+        <p class="short">Time-lapse, 35mm film look. The camera keeps orbiting around the left side of the desk. The worn black laptop stays perfectly still. A glossy teal laptop beside it flickers and dies. Seasons change through the windows. A leafy bush on the desk passes close to the lens.</p>
+        <div class="acts"><button class="btn copy-short" type="button">Copy prompt</button></div></li>
+      <li><div class="meta"><span>Clip 4 · 5 s · from clip 3's last frame</span><span>push in, front</span></div>
+        <p class="short">35mm film look, real time. The camera finishes its orbit and slowly pushes in from the front at sunrise, golden light across the desk. The worn black laptop sits beside a sleek white ultrabook. The red pointing stick in its keyboard pulses softly like a heartbeat. Quiet, empty office.</p>
+        <div class="acts"><button class="btn copy-short" type="button">Copy prompt</button></div></li>
+      <li><div class="meta"><span>Negative prompt · every clip</span><span>where the tool allows it</span></div>
+        <p class="short neg">text, logos, watermark, subtitles, morphing laptop, melting keyboard, extra screens, warped hands, cartoon, CGI, 3D render</p>
+        <div class="acts"><button class="btn copy-short" type="button">Copy prompt</button></div></li>
+    </ol>
+    <ul class="tips">
+      <li>Make the reference image first, then use image-to-video for clip 1 so the laptop looks the same from the start.</li>
+      <li>Start each next clip from the last frame of the previous one. That keeps the desk, the laptop and the orbit continuous.</li>
+      <li>If a clip warps the black laptop, generate it again rather than fixing it in editing. Free credits usually allow two or three tries a day.</li>
+      <li>Join the four clips in CapCut or Clipchamp: 20 seconds in total, no transitions needed when the frames match.</li>
+    </ul>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/BokehShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/BokehPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(()=>{
+const T=20;
+const stage=document.getElementById('stage'),cv=document.getElementById('film'),fx=document.getElementById('fx'),fctx=fx.getContext('2d');
+
+/* ---------- utils ---------- */
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const mixc=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)];
+const mul=(c,k)=>typeof k==='number'?[c[0]*k,c[1]*k,c[2]*k]:[c[0]*k[0],c[1]*k[1],c[2]*k[2]];
+const css=(c,a=1)=>`rgba(${clamp(c[0],0,255)|0},${clamp(c[1],0,255)|0},${clamp(c[2],0,255)|0},${clamp(a)})`;
+const smooth=(e0,e1,x)=>{const u=clamp((x-e0)/(e1-e0));return u*u*(3-2*u)};
+const easeOut=u=>1-Math.pow(1-u,3),easeIn=u=>u*u*u;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(11);
+function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+
+/* ---------- story time (20 s) ---------- */
+// 1 simulated day per second until 00:13.5, then a smooth slowdown that lands on sunrise at 00:15.5, then near real time.
+function simPhase(t){if(t<13.5)return .75+t;if(t<15.5){const u=(t-13.5)/2;return 14.25+2*(u-u*u/2)}return 15.25+(t-15.5)*.008}
+function simRate(t){if(t<13.5)return 1;if(t<15.5)return 1-(t-13.5)/2;return .008}
+const SEAS={ground:[[104,150,72],[74,122,52],[150,112,58],[222,228,236]],tree:[[118,168,80],[50,98,44],[196,112,42],[96,84,76]],snow:[0,0,.05,1]};
+function env(t){
+  const p=simPhase(t),f=((p%1)+1)%1,h=-Math.cos(2*Math.PI*f);
+  const day=smooth(-.12,.35,h),tw=Math.exp(-Math.pow((h-.02)/.24,2));
+  const s=((p/3+.254)%1+1)%1,x=s*4-.5,fl=Math.floor(x),u=x-fl,i0=((fl%4)+4)%4,i1=(i0+1)%4;
+  let L=mixc([.2,.24,.4],[1,1,1],day);L=mixc(L,[1,.72,.48],tw*.5);
+  return{p,f,h,day,tw,L,ground:mixc(SEAS.ground[i0],SEAS.ground[i1],u),tree:mixc(SEAS.tree[i0],SEAS.tree[i1],u),snow:lerp(SEAS.snow[i0],SEAS.snow[i1],u),
+    sunVis:(f>.18&&f<.82)?smooth(-.08,.06,h):0,k:clamp(simRate(t))};
+}
+function orbitDeg(t){const x=clamp(t/19);return 360*(-(Math.cos(Math.PI*x)-1)/2)}
+
+/* ---------- WebGL setup ---------- */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(err){renderer=null}
+if(!renderer||typeof THREE==='undefined'){const d=document.createElement('div');d.className='fallback';d.textContent='This browser could not start WebGL, so the 3D scene cannot play here. The shot sheet below still works.';stage.appendChild(d);}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0);
+const camera=new THREE.PerspectiveCamera(30,2.39,.03,60);
+if(renderer){renderer.toneMapping=THREE.NoToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
+const col=h=>new THREE.Color(h).convertSRGBToLinear();
+const colA=a=>new THREE.Color(a[0]/255,a[1]/255,a[2]/255).convertSRGBToLinear();
+function tex(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+const std=(o)=>new THREE.MeshStandardMaterial(o);
+function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+
+/* ---------- outside view (drawn small, so it reads as out of focus) ---------- */
+const oc=mkCanvas(384,128),ox=oc.getContext('2d'),outTex=tex(oc);
+const OW=1200,OH=400,HZ=228;
+const blds=[];for(let x=0;x<OW;){const w=24+R()*56,h=24+R()*96;blds.push({x,w,h,win:Array.from({length:Math.floor(w*h/240)},()=>[R(),R(),R()])});x+=w+R()*8}
+const trees=Array.from({length:22},()=>({x:R()*OW,r:10+R()*12}));
+function drawOutside(e){
+  const c=ox;c.setTransform(oc.width/OW,0,0,oc.height/OH,0,0);
+  let top=mixc([10,18,42],[92,146,206],e.day);top=mixc(top,[70,70,120],e.tw*.7);
+  let bot=mixc([26,40,78],[196,222,240],e.day);bot=mixc(bot,[246,160,80],e.tw*.85);bot=mixc(bot,[214,218,226],e.snow*.3*e.day);
+  const g=c.createLinearGradient(0,0,0,HZ);g.addColorStop(0,css(top));g.addColorStop(1,css(bot));c.fillStyle=g;c.fillRect(0,0,OW,HZ);
+  if(e.sunVis>0){const sx=OW*(.15+(e.f-.25)/.5*.7),sy=HZ-e.h*190,sg=c.createRadialGradient(sx,sy,0,sx,sy,170);sg.addColorStop(0,css([255,240,210],e.sunVis));sg.addColorStop(.1,css([255,204,130],.8*e.sunVis));sg.addColorStop(1,css([255,170,90],0));c.fillStyle=sg;c.fillRect(sx-170,sy-170,340,340)}
+  let bc=mixc([18,22,36],[104,112,130],e.day);bc=mixc(bc,[88,64,72],e.tw*.4);bc=mixc(bc,bot,.25);const night=1-e.day;
+  for(const b of blds){c.fillStyle=css(bc);c.fillRect(b.x,HZ-b.h,b.w,b.h);if(night>.05){c.fillStyle=css([255,200,120],.9*night);for(const w of b.win)if(w[2]<.55)c.fillRect(b.x+3+w[0]*(b.w-8),HZ-b.h+4+w[1]*(b.h-10),4,5)}}
+  c.fillStyle=css(mul(e.ground,e.L));c.fillRect(0,HZ,OW,OH-HZ);
+  const tc=mul(e.tree,e.L);
+  for(const tr of trees){const r=tr.r*lerp(1,.7,e.snow);c.fillStyle=css(mul([60,46,36],e.L));c.fillRect(tr.x-2,HZ-r,4,r);c.fillStyle=css(tc,lerp(1,.55,e.snow));c.beginPath();c.arc(tr.x,HZ-r*1.3,r,0,7);c.arc(tr.x-r*.6,HZ-r*.9,r*.7,0,7);c.arc(tr.x+r*.6,HZ-r*.9,r*.7,0,7);c.fill();
+    if(e.snow>.4){c.fillStyle=css(mul([236,240,246],e.L),(e.snow-.4)*1.4);c.beginPath();c.ellipse(tr.x,HZ-r*2,r*.8,r*.35,0,0,7);c.fill()}}
+  if(e.snow>.5){c.fillStyle=css(mul([240,244,250],e.L),.85);const n=Math.round(160*(e.snow-.5));for(let i=0;i<n;i++)c.fillRect(Math.random()*OW,Math.random()*OH,5,5)}
+  outTex.needsUpdate=true;
+}
+
+/* ---------- room ---------- */
+const wallM=std({color:col(0xb3a593),roughness:.95});
+const darkM=std({color:col(0x2b2724),roughness:.8});
+const frameM=std({color:col(0x34363a),roughness:.5,metalness:.4});
+{const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,9.6),std({color:col(0x3a332d),roughness:.92}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,.75);fl.receiveShadow=true;scene.add(fl);
+ const ce=new THREE.Mesh(new THREE.PlaneGeometry(12,9.6),std({color:col(0xd8d2c8),roughness:1}));ce.rotation.x=Math.PI/2;ce.position.set(0,3.2,.75);scene.add(ce);}
+box(12,3.2,.1,wallM,0,1.6,5.55);box(.1,3.2,9.6,wallM,-6.05,1.6,.75);box(.1,3.2,9.6,wallM,6.05,1.6,.75);
+box(12,.9,.15,wallM,0,.45,-4.05);box(12,.5,.15,wallM,0,2.95,-4.05);
+for(const[a,b]of[[-6,-4.6],[-1.7,-1.45],[1.45,1.7],[4.6,6]])box(b-a,1.8,.15,wallM,(a+b)/2,1.8,-4.05);
+for(const[a,b]of[[-4.6,-1.7],[-1.45,1.45],[1.7,4.6]]){box(.05,1.8,.08,frameM,(a+b)/2,1.8,-4.05);box(b-a,.05,.08,frameM,(a+b)/2,2.25,-4.05);box(b-a+.1,.04,.3,frameM,(a+b)/2,.92,-3.9)}
+{const o=new THREE.Mesh(new THREE.PlaneGeometry(30,10),new THREE.MeshBasicMaterial({map:outTex,toneMapped:false}));o.position.set(0,2.2,-9);scene.add(o)}
+// a few things on the walls so the orbit has something to read
+box(1.6,.9,.04,darkM,-2.2,1.7,5.48);box(.9,1.2,.04,std({color:col(0x6b5a4a),roughness:.9}),2.4,1.6,5.48);box(.04,.5,1.4,darkM,-6,1.9,2.2);
+const lampM=new THREE.MeshBasicMaterial({color:col(0xfff1d8)});
+for(const[x,z]of[[-2,-1.5],[2,-1.5],[-2,2.5],[2,2.5],[0,.5]]){const m=new THREE.Mesh(new THREE.BoxGeometry(1.1,.04,.35),lampM);m.position.set(x,3.17,z);scene.add(m)}
+
+/* ---------- lights ---------- */
+const hemi=new THREE.HemisphereLight(0xffffff,0x332820,.5);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+sun.target.position.set(0,.6,0);scene.add(sun,sun.target);
+const lamps=[new THREE.PointLight(0xffd7a8,1,10,1.6),new THREE.PointLight(0xffd7a8,1,10,1.6)];lamps[0].position.set(-1.6,2.9,-.5);lamps[1].position.set(1.6,2.9,1.5);scene.add(...lamps);
+
+/* ---------- desk ---------- */
+const woodC=mkCanvas(1024,512);{const w=woodC.getContext('2d'),g=w.createLinearGradient(0,0,0,512);g.addColorStop(0,'#7a5434');g.addColorStop(1,'#694629');w.fillStyle=g;w.fillRect(0,0,1024,512);
+  for(let i=0;i<70;i++){w.beginPath();const y=R()*512;w.moveTo(0,y);for(let x=0;x<=1024;x+=64)w.lineTo(x,y+Math.sin(x*.006+i)*5+R()*2);w.strokeStyle=`rgba(50,30,16,${.15+R()*.25})`;w.lineWidth=1+R()*2;w.stroke()}}
+const deskM=std({map:tex(woodC),roughness:.55});
+box(2.4,.04,1.2,deskM,0,.73,0);for(const[x,z]of[[-1.12,-.52],[1.12,-.52],[-1.12,.52],[1.12,.52]])box(.05,.71,.05,darkM,x,.355,z);
+
+/* ---------- laptops ---------- */
+function deckCanvas(s){
+  const W=512,H=Math.round(512*s.d/s.w),c=mkCanvas(W,H),g=c.getContext('2d');
+  const P=(u,v)=>[u*W,v*H];
+  g.fillStyle=s.topC;g.fillRect(0,0,W,H);
+  const u0=.06,u1=.94,v0=.06,v1=.56;
+  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(...P(u0-.01,v0-.01),(u1-u0+.02)*W,(v1-v0+.02)*H);
+  g.fillStyle=s.keyC;
+  for(let r=0;r<6;r++)for(let k=0;k<14;k++){const[x,y]=P(u0+(u1-u0)*(k+.1)/14,v0+(v1-v0)*(r+.12)/6);g.fillRect(x,y,(u1-u0)/14*.8*W,(v1-v0)/6*.76*H)}
+  g.fillStyle=s.padC;g.fillRect(...P(.37,.7),.26*W,.25*H);
+  if(s.hero){
+    g.fillStyle='#18181a';g.fillRect(...P(.37,.61),.26*W,.06*H);g.fillStyle='rgba(170,40,36,.85)';g.fillRect(...P(.455,.61),.007*W,.06*H);g.fillRect(...P(.538,.61),.007*W,.06*H);
+    g.fillStyle='rgba(176,140,96,.4)';g.fillRect(...P(.75,.72),.12*W,.2*H);
+    g.fillStyle='rgba(112,146,158,.38)';g.beginPath();g.ellipse(.16*W,.82*H,26,14,0,0,7);g.fill();
+    for(const[x,y]of[[0,1],[1,1],[0,0],[1,0]]){const rg=g.createRadialGradient(x*W,y*H,0,x*W,y*H,40);rg.addColorStop(0,'rgba(120,118,112,.55)');rg.addColorStop(1,'rgba(120,118,112,0)');g.fillStyle=rg;g.fillRect(x*W-40,y*H-40,80,80)}
+  }
+  return c;
+}
+function screenCanvas(tint,hero){
+  const c=mkCanvas(256,160),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,160);
+  lg.addColorStop(0,css(tint));lg.addColorStop(1,css(mul(tint,.7)));g.fillStyle=lg;g.fillRect(0,0,256,160);
+  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,0,256,11);
+  g.fillStyle='rgba(0,0,0,.09)';g.fillRect(8,20,56,132);
+  for(let i=0;i<6;i++){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(76,24+i*20,80+((i*37)%5)*18,6)}
+  if(!hero){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(150,60,80,60)}
+  return c;
+}
+function lidBackCanvas(){
+  const c=mkCanvas(512,340),g=c.getContext('2d');g.fillStyle='#202022';g.fillRect(0,0,512,340);
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${R()*.025})`;g.fillRect(R()*512,R()*340,2,2)}
+  const st=[[90,80,70,46,'rgba(200,150,80,.42)',0],[380,90,56,56,'rgba(110,150,170,.38)',1],[150,230,90,40,'rgba(170,90,80,.35)',0],[330,240,44,44,'rgba(150,170,110,.33)',1],[250,140,60,26,'rgba(210,200,180,.28)',0]];
+  for(const[x,y,w,h,f,round]of st){g.save();g.translate(x,y);g.rotate((R()-.5)*.4);g.fillStyle=f;if(round){g.beginPath();g.arc(0,0,w/2,0,7);g.fill()}else g.fillRect(-w/2,-h/2,w,h);g.restore()}
+  g.strokeStyle='rgba(140,138,134,.35)';g.lineWidth=2;for(let i=0;i<14;i++){g.beginPath();const x=R()*512,y=R()*340;g.moveTo(x,y);g.lineTo(x+(R()-.5)*40,y+(R()-.5)*8);g.stroke()}
+  for(const[x,y]of[[0,0],[512,0],[0,340],[512,340]]){const rg=g.createRadialGradient(x,y,0,x,y,50);rg.addColorStop(0,'rgba(120,118,112,.5)');rg.addColorStop(1,'rgba(120,118,112,0)');g.fillStyle=rg;g.fillRect(x-50,y-50,100,100)}
+  return c;
+}
+function makeLaptop(s){
+  const group=new THREE.Group(),mats=[];
+  const M=o=>{const m=std(o);mats.push(m);return m};
+  const bodyM=M({color:col(s.body),roughness:s.rough,metalness:s.metal});
+  const bezelM=M({color:col(s.bezel),roughness:.6});
+  const backM=s.hero?M({map:tex(lidBackCanvas()),roughness:.85}):bodyM;
+  const base=box(s.w,s.th,s.d,bodyM,0,s.th/2,0,group);
+  const deck=new THREE.Mesh(new THREE.PlaneGeometry(s.w*.985,s.d*.985),M({map:tex(deckCanvas(s)),roughness:s.rough,metalness:s.metal*.6}));deck.rotation.x=-Math.PI/2;deck.position.y=s.th+.0006;deck.receiveShadow=true;group.add(deck);
+  const pivot=new THREE.Group();pivot.position.set(0,s.th,-s.d/2+s.lt/2);pivot.rotation.x=-.3;group.add(pivot);
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(s.w,s.lh,s.lt),[bodyM,bodyM,bodyM,bodyM,bezelM,backM]);lid.position.y=s.lh/2;lid.castShadow=lid.receiveShadow=true;pivot.add(lid);
+  const scrM=new THREE.MeshBasicMaterial({map:tex(screenCanvas(s.screen,s.hero)),toneMapped:false,transparent:!s.hero});mats.push(scrM);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(s.w-2*s.bz,s.lh-s.bz-s.bzB),scrM);scr.position.set(0,(s.bzB-s.bz)/2,s.lt/2+.0006);lid.add(scr);
+  const glow=new THREE.PointLight(colA(s.screen),0,.9,2);glow.position.set(0,s.lh*.5,.12);pivot.add(glow);
+  group.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return{group,mats,scrM,glow,s};
+}
+const HERO=makeLaptop({hero:true,w:.34,d:.235,th:.024,lh:.225,lt:.01,bz:.014,bzB:.022,body:0x1c1c1e,bezel:0x141415,rough:.85,metal:.05,topC:'#262628',keyC:'#121214',padC:'#2e2e31',screen:[150,172,196]});
+HERO.group.position.set(-.33,.75,.04);HERO.group.rotation.y=.06;scene.add(HERO.group);
+const SIDE=[
+  {w:.32,d:.26,th:.038,lh:.24,lt:.024,bz:.024,bzB:.03,body:0x8c8e92,bezel:0x6e7074,rough:.7,metal:0,topC:'#9a9ca0',keyC:'#3c3e42',padC:'#8a8c90',screen:[86,128,190]},
+  {w:.33,d:.23,th:.016,lh:.215,lt:.006,bz:.012,bzB:.018,body:0xc8cbd0,bezel:0x18181a,rough:.32,metal:.85,topC:'#d6d8dc',keyC:'#28282c',padC:'#cfd1d5',screen:[206,218,232]},
+  {w:.35,d:.24,th:.022,lh:.21,lt:.01,bz:.014,bzB:.02,body:0x157f84,bezel:0x101416,rough:.12,metal:.1,topC:'#1a8a8f',keyC:'#12262a',padC:'#1d9196',screen:[176,206,232]},
+  {w:.30,d:.21,th:.012,lh:.2,lt:.005,bz:.006,bzB:.01,body:0xecece8,bezel:0x111111,rough:.4,metal:.1,topC:'#f0f0ec',keyC:'#dededa',padC:'#e8e8e4',screen:[236,222,200]}
+].map(s=>{const L=makeLaptop(s);L.group.position.set(.38,.75,.02);L.group.rotation.y=-.08;L.group.visible=false;L.mats.forEach(m=>{m.transparent=true});scene.add(L.group);return L});
+
+// TrackPoint
+const tpLocal=new THREE.Vector3(0,.024+.0018,-.235/2+.235*(.06+.5*4/6));
+const tpM=std({color:col(0xb01e18),emissive:col(0xff2a1c),emissiveIntensity:1,roughness:.4});
+const tp=new THREE.Mesh(new THREE.SphereGeometry(.0034,16,10),tpM);tp.scale.y=.6;tp.position.copy(tpLocal);HERO.group.add(tp);
+const glowC=mkCanvas(64,64);{const g=glowC.getContext('2d'),rg=g.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.45)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,64,64)}
+const tpGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowC),color:0xff3322,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}));tpGlow.position.copy(tpLocal);HERO.group.add(tpGlow);
+const tpLight=new THREE.PointLight(0xff2a1c,0,.35,2);tpLight.position.copy(tpLocal).add(new THREE.Vector3(0,.01,0));HERO.group.add(tpLight);
+
+/* ---------- plant ---------- */
+const POT=new THREE.Vector3(.93,.75,-.34);
+{const pot=new THREE.Mesh(new THREE.CylinderGeometry(.075,.058,.13,24),std({color:col(0xa8603f),roughness:.85}));pot.position.set(POT.x,POT.y+.065,POT.z);pot.castShadow=pot.receiveShadow=true;scene.add(pot);
+ const soil=new THREE.Mesh(new THREE.CylinderGeometry(.068,.068,.005,20),std({color:col(0x3a2a1e),roughness:1}));soil.position.set(POT.x,POT.y+.126,POT.z);scene.add(soil)}
+const NL=280,leaves=[];
+for(let i=0;i<NL;i++){const a=R()*Math.PI*2,y=.05+.95*Math.pow(R(),.8),rr=Math.sqrt(1-y*y);leaves.push({dir:new THREE.Vector3(Math.cos(a)*rr,y,Math.sin(a)*rr),r:Math.cbrt(R()),birth:i/NL*.97,len:.7+R()*.6,ph:R()*6.28})}
+const leafMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),std({color:0xffffff,roughness:.65}),NL);leafMesh.castShadow=true;leafMesh.receiveShadow=true;
+leaves.forEach((l,i)=>leafMesh.setColorAt(i,colA(mul([46,100,50],.7+R()*.5))));leafMesh.instanceColor.needsUpdate=true;scene.add(leafMesh);
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_p=new THREE.Vector3(),_s=new THREE.Vector3(),X=new THREE.Vector3(1,0,0),_d=new THREE.Vector3();
+function updatePlant(e,t){
+  const gg=.06+.94*Math.pow(clamp((e.p-.75)/14.5),.85),Rr=.025+.42*gg,L=.012+.045*gg,top=new THREE.Vector3(POT.x,POT.y+.13,POT.z);
+  leaves.forEach((l,i)=>{
+    if(l.birth>gg){_m.makeScale(0,0,0);leafMesh.setMatrixAt(i,_m);return}
+    const fi=clamp((gg-l.birth)/.06),rr=l.r*Rr;
+    _p.set(top.x+l.dir.x*rr*1.05,top.y+.01+(l.dir.y*.85+.25)*rr*1.15,top.z+l.dir.z*rr*1.05);
+    _d.copy(l.dir).add(new THREE.Vector3(0,.3+.05*Math.sin(t*1.3+l.ph),0)).normalize();_q.setFromUnitVectors(X,_d);
+    _s.set(L*l.len*fi*.6,L*.12*fi,L*.32*fi);_m.compose(_p,_q,_s);leafMesh.setMatrixAt(i,_m);
+  });
+  leafMesh.instanceMatrix.needsUpdate=true;
+}
+
+/* ---------- office around the desk, rebuilt each era ---------- */
+const monScrM=new THREE.MeshBasicMaterial({color:col(0x8ab4dc),toneMapped:false});
+const ERA_LAYOUT=[
+  [[-2.4,-2.9,0,1.4],[1.6,-2.9,0,1.4],[-3.4,1.2,Math.PI/2,1.4],[2.4,3.2,Math.PI,1.6],[-1.2,3.4,Math.PI,1.4]],
+  [[-1.8,-3,0,1.6],[2.2,-2.8,0,1.4],[3.4,.4,-Math.PI/2,1.6],[-2.2,3.2,Math.PI,1.6],[.8,3.4,Math.PI,1.4]],
+  [[-3,-2.9,0,1.2],[.4,-3,0,1.8],[-3.5,.6,Math.PI/2,1.4],[3.4,1.8,-Math.PI/2,1.4],[0,3.3,Math.PI,2]],
+  [[-1,-3,0,2.4],[3,-2.6,0,1.2],[-3.3,2,Math.PI/2,1.6],[1.8,3.3,Math.PI,2.2]]];
+const officeTopM=std({color:col(0x8a7a68),roughness:.7}),crtM=std({color:col(0xb8ad94),roughness:.8}),monM=std({color:col(0x1d1d20),roughness:.5}),chairM=std({color:col(0x2c3036),roughness:.8});
+const eraGroups=ERA_LAYOUT.map((lay,era)=>{const G=new THREE.Group();
+  for(const[x,z,ry,w]of lay){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);
+    box(w,.03,.75,officeTopM,0,.73,0,g);box(.04,.72,.7,darkM,-w/2+.04,.36,0,g);box(.04,.72,.7,darkM,w/2-.04,.36,0,g);
+    const n=Math.max(1,Math.round(w/.7));
+    for(let j=0;j<n;j++){const mx=-w/2+(j+.5)*w/n;
+      if(era===0){box(.42,.36,.4,crtM,mx,.93,-.12,g);const s=new THREE.Mesh(new THREE.PlaneGeometry(.32,.26),monScrM);s.position.set(mx,.94,.081);g.add(s)}
+      else{const[mw,mh]=[[.44,.3],[.6,.32],[.8,.3]][era-1];box(.05,.14,.05,monM,mx,.81,-.18,g);box(mw,mh,.03,monM,mx,.88+mh/2,-.18,g);const s=new THREE.Mesh(new THREE.PlaneGeometry(mw-.03,mh-.03),monScrM);s.position.set(mx,.88+mh/2,-.164);g.add(s)}
+      box(.44,.06,.44,chairM,mx,.46,.62,g);box(.44,.5,.05,chairM,mx,.75,.84,g);box(.05,.43,.05,darkM,mx,.22,.62,g);
+    }}
+  G.visible=false;scene.add(G);return G});
+
+/* ---------- people as motion streaks ---------- */
+const fadeC=mkCanvas(64,4);{const g=fadeC.getContext('2d'),lg=g.createLinearGradient(0,0,64,0);lg.addColorStop(0,'#000');lg.addColorStop(.35,'#fff');lg.addColorStop(.65,'#fff');lg.addColorStop(1,'#000');g.fillStyle=lg;g.fillRect(0,0,64,4)}
+const fadeTex=new THREE.CanvasTexture(fadeC);
+const CLOTHES=[0x46505f,0x784640,0x3c3c40,0x8c785a,0x32465c,0x968c82];
+const people=Array.from({length:12},(_,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1.7),new THREE.MeshBasicMaterial({color:col(CLOTHES[i%6]),alphaMap:fadeTex,transparent:true,depthWrite:false,opacity:.4}));m.visible=false;scene.add(m);return m});
+
+/* ---------- per-frame scene update ---------- */
+function sideState(t){
+  if(t>=13.5){const u=t-13.5;return{i:3,y:(1-easeOut(clamp(u/.4)))*.45,a:clamp(u/.4),b:u<.4?0:clamp((u-.4)/.3)}}
+  const i=Math.floor(t/4.5),u=t-i*4.5;
+  if(u<.4)return{i,y:(1-easeOut(u/.4))*.45,a:u/.4,b:0};
+  if(u<.6)return{i,y:0,a:1,b:(u-.4)/.2};
+  if(u<3.1)return{i,y:0,a:1,b:1};
+  if(u<3.6)return{i,y:0,a:1,b:Math.random()<.55?.25+.75*Math.random():.05};
+  if(u<4.1)return{i,y:0,a:1,b:0};
+  if(u<4.4){const v=(u-4.1)/.3;return{i,y:easeIn(v)*.5,a:1-v,b:0}}
+  return null;
+}
+function beat(t){const ramp=smooth(15.5,17,t);if(ramp<=0)return{I:.6,v:0};const x=((t-15.6)%1.15+1.15)%1.15,v=Math.exp(-Math.pow(x/.06,2))+.65*Math.exp(-Math.pow((x-.25)/.07,2));return{I:lerp(.6,.35+v*1.1,ramp),v:v*ramp}}
+function placeCamera(t){
+  const th=orbitDeg(t)*Math.PI/180,push=smooth(13.5,19.5,t),r=lerp(2.25,1.4,push);
+  camera.position.set(Math.sin(th)*r,lerp(1.3,1.04,push)+.07*Math.sin(th*2),.04+Math.cos(th)*r);
+  camera.lookAt(lerp(0,-.25,push),lerp(.86,.83,push),0);
+}
+function update(t){
+  const e=env(t),night=1-e.day;
+  drawOutside(e);
+  // sun through the windows
+  const az=(e.f-.5)*Math.PI*1.1,el=Math.max(.05,Math.asin(clamp(e.h,-1,1)));
+  sun.position.set(Math.sin(az)*Math.cos(el)*14,.6+Math.sin(el)*14,-Math.cos(az)*Math.cos(el)*14);
+  sun.color.copy(colA(mixc([255,150,70],[255,244,228],e.day)));sun.intensity=3.2*e.sunVis;
+  hemi.color.copy(colA(mixc(mixc([60,76,130],[230,236,245],e.day),[255,180,120],e.tw*.4)));hemi.groundColor.copy(colA([60,46,36]));hemi.intensity=.18+.55*e.day;
+  for(const l of lamps)l.intensity=.08+night*1.15;
+  lampM.color.copy(col(0xfff1d8)).multiplyScalar(.15+night*.85);
+  monScrM.color.copy(col(0x8ab4dc)).multiplyScalar(lerp(.45,1,night));
+  // era scenery
+  const era=Math.min(3,Math.floor(t/4.5));eraGroups.forEach((g,i)=>g.visible=i===era);
+  // laptops
+  HERO.scrM.color.setScalar(.62);HERO.glow.intensity=.35;
+  const ss=sideState(t);SIDE.forEach((L,i)=>{L.group.visible=!!ss&&ss.i===i});
+  if(ss){const L=SIDE[ss.i];L.group.position.y=.75+ss.y;L.mats.forEach(m=>m.opacity=ss.a);
+    const b=ss.b;L.scrM.color.setScalar(b>.02?b:.04);L.glow.intensity=.45*b*ss.a}
+  updatePlant(e,t);
+  // people
+  const occ=smooth(.27,.33,e.f)*(1-smooth(.74,.8,e.f))+.15,n=Math.round(12*occ*e.k*(.5+.5*Math.random()));
+  people.forEach((p,i)=>{if(i>=n){p.visible=false;return}const a=Math.random()*Math.PI*2,r=2.7+Math.random()*1;p.position.set(Math.sin(a)*r,.86,.5+Math.cos(a)*r*.9);p.scale.set(.3+Math.random()*1.3,1,1);p.lookAt(camera.position.x,.86,camera.position.z);p.material.opacity=.42*e.k;p.visible=true});
+  // TrackPoint heartbeat
+  const{I,v}=beat(t);tpM.emissiveIntensity=.4+1.6*I;tpGlow.scale.setScalar(.012+.045*I);tpGlow.material.opacity=clamp(.35+.6*I);tpLight.intensity=.25+1.4*I;
+  placeCamera(t);
+  if(post){
+    post.bokeh.uniforms.focus.value=camera.position.distanceTo(_hp.set(-.33,.86,.04));
+    const u=post.grade.uniforms;
+    u.uFlicker.value=1+(Math.random()-.5)*(.05+.22*e.k);
+    u.uTime.value=Math.random()*100;
+    u.uWeave.value.set((Math.random()-.5)*.0007+Math.sin(t*2.1)*.0004,(Math.random()-.5)*.0009+Math.sin(t*1.3)*.0005);
+    u.uFade.value=smooth(0,.6,t)*(1-smooth(19.3,19.95,t));
+  }else if(renderer)renderer.toneMappingExposure=1+(Math.random()-.5)*.2*e.k;
+  return{e,v};
+}
+
+/* ---------- film pipeline: depth of field, bloom, then a 35mm print grade ---------- */
+const _hp=new THREE.Vector3();
+const FilmGrade={
+  uniforms:{tDiffuse:{value:null},uTime:{value:0},uFlicker:{value:1},uFade:{value:1},uWeave:{value:new THREE.Vector2()},uRes:{value:new THREE.Vector2(1200,502)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:`
+    uniform sampler2D tDiffuse;uniform float uTime,uFlicker,uFade;uniform vec2 uWeave,uRes;varying vec2 vUv;
+    vec3 rrt(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.4329510)+0.238081;return a/b;}
+    vec3 aces(vec3 c){
+      const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));
+      const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602));
+      c=I*(c/0.6);c=rrt(c);return clamp(O*c,0.0,1.0);}
+    vec3 toSRGB(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));}
+    float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    void main(){
+      vec2 uv=vUv+uWeave;vec2 dc=uv-0.5;float ca=0.006*dot(dc,dc);
+      vec3 col=vec3(texture2D(tDiffuse,uv+dc*ca).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-dc*ca).b);
+      // halation: red-orange glow bleeding from bright highlights, as on film without an anti-halation layer
+      vec3 hal=vec3(0.0);vec2 px=5.0/uRes;
+      for(int i=0;i<8;i++){float a=float(i)*0.785398;hal+=max(texture2D(tDiffuse,uv+vec2(cos(a),sin(a))*px).rgb-0.85,0.0);}
+      col+=(hal/8.0)*vec3(1.0,0.32,0.14)*1.4;
+      col*=uFlicker;
+      col=toSRGB(aces(col));
+      float l=dot(col,vec3(0.2126,0.7152,0.0722));
+      col*=mix(vec3(0.86,0.98,1.06),vec3(1.07,1.0,0.87),smoothstep(0.12,0.75,l)); // teal shadows, warm highlights
+      col=mix(vec3(l),col,0.88);
+      col=mix(col,col*col*(3.0-2.0*col),0.35);
+      col=col*0.93+0.035; // lifted, printed blacks
+      col*=mix(0.5,1.0,smoothstep(0.95,0.25,length(dc*vec2(1.3,1.0))));
+      float g=hash(floor(vUv*uRes/1.5)+fract(uTime)*311.0)-0.5;col+=g*0.085*(1.0-l*0.5);
+      gl_FragColor=vec4(col*uFade,1.0);
+    }`
+};
+let post=null;
+if(renderer&&THREE.EffectComposer&&THREE.BokehPass&&THREE.UnrealBloomPass){
+  try{
+    const composer=new THREE.EffectComposer(renderer,new THREE.WebGLRenderTarget(1200,502,{type:THREE.HalfFloatType}));
+    composer.addPass(new THREE.RenderPass(scene,camera));
+    const bokeh=new THREE.BokehPass(scene,camera,{focus:2.2,aperture:.0025,maxblur:.009,width:1200,height:502});composer.addPass(bokeh);
+    composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(1200,502),.32,.55,.9));
+    const grade=new THREE.ShaderPass(FilmGrade);composer.addPass(grade);
+    post={composer,bokeh,grade};
+  }catch(err){post=null}
+}
+if(renderer&&!post){renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping}
+
+/* ---------- print damage and the anamorphic streak, drawn over the frame ---------- */
+const _v=new THREE.Vector3();
+function overlay(info){
+  const w=fx.width,h=fx.height;fctx.setTransform(1,0,0,1,0,0);fctx.clearRect(0,0,w,h);
+  if(post){
+    if(Math.random()<.4){const n=1+(Math.random()*3|0);for(let i=0;i<n;i++){const x=Math.random()*w,y=Math.random()*h,r=(1+Math.random()*2.5)*w/1200;fctx.fillStyle=`rgba(10,8,6,${.35+Math.random()*.4})`;fctx.beginPath();fctx.ellipse(x,y,r,r*(.4+Math.random()*.8),Math.random()*3,0,7);fctx.fill()}}
+    if(Math.random()<.06){const x=Math.random()*w;fctx.strokeStyle=`rgba(235,225,210,${.08+Math.random()*.12})`;fctx.lineWidth=Math.max(1,w/1400);fctx.beginPath();fctx.moveTo(x,0);fctx.bezierCurveTo(x+(Math.random()-.5)*12,h*.3,x+(Math.random()-.5)*12,h*.7,x+(Math.random()-.5)*8,h);fctx.stroke()}
+    if(Math.random()<.03){const x=Math.random()*w,y=Math.random()*h;fctx.strokeStyle='rgba(12,10,8,.45)';fctx.lineWidth=Math.max(1,w/1600);fctx.beginPath();fctx.moveTo(x,y);fctx.quadraticCurveTo(x+w*.02,y-h*.03,x+w*.035,y+h*.01);fctx.stroke()}
+  }
+  if(info.v>.01){tp.getWorldPosition(_v);_v.project(camera);if(_v.z<1){const x=(_v.x+1)/2*w,y=(1-_v.y)/2*h,L=w*.25,g=fctx.createLinearGradient(x-L,0,x+L,0);g.addColorStop(0,'rgba(255,70,60,0)');g.addColorStop(.5,`rgba(255,80,70,${.45*info.v})`);g.addColorStop(1,'rgba(255,70,60,0)');fctx.globalCompositeOperation='lighter';fctx.fillStyle=g;fctx.fillRect(x-L,y-1,2*L,2);fctx.globalAlpha=.25;fctx.fillRect(x-L,y-h*.012,2*L,h*.024);fctx.globalAlpha=1;fctx.globalCompositeOperation='source-over'}}
+  if(!post){const vg=fctx.createRadialGradient(w/2,h/2,h*.5,w/2,h/2,w*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');fctx.fillStyle=vg;fctx.fillRect(0,0,w,h)}
+}
+function draw(t){if(!renderer)return;const info=update(t);if(post)post.composer.render();else renderer.render(scene,camera);overlay(info)}
+
+/* ---------- transport ---------- */
+const $=s=>document.querySelector(s);
+const playBtn=$('#play'),icon=$('#playIcon'),scrub=$('#scrub'),tc=$('#tc'),yr=$('#yr'),mode=$('#mode'),orb=$('#orb');
+const segs=[...document.querySelectorAll('.seg')],cards=[...document.querySelectorAll('.card')];
+const SHOTS=[[0,4.5],[4.5,9],[9,13.5],[13.5,20]];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t=reduce?18:0,playing=!reduce,last=null,dirty=true;
+const shotAt=t=>t<4.5?0:t<9?1:t<13.5?2:3;
+const fmt=t=>'00:'+Math.min(t,T).toFixed(1).padStart(4,'0');
+function setPlaying(p){playing=p;last=null;icon.setAttribute('d',p?'M3 2h4v12H3zM9 2h4v12H9z':'M4 2l10 6-10 6z');playBtn.setAttribute('aria-label',p?'Pause':'Play')}
+function seek(x){t=clamp(x,0,T-.001);dirty=true}
+function sync(){
+  scrub.value=t.toFixed(2);tc.textContent=fmt(t)+' / 00:20.0';
+  yr.textContent=Math.min(2026,Math.floor(2004+(simPhase(t)-.75)/14.5*22));
+  orb.textContent=Math.round(orbitDeg(t))+'°';
+  mode.textContent=t<13.5?'Time-lapse':t<15.5?'Slowing down':'Real time';
+  const sh=shotAt(t);
+  segs.forEach((s,i)=>{const[a,b]=SHOTS[i];s.querySelector('.fill').style.width=clamp((t-a)/(b-a))*100+'%';s.classList.toggle('on',i===sh)});
+  cards.forEach(c=>c.classList.toggle('on',+c.dataset.shot===sh));
+}
+function resize(){
+  const r=stage.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  if(renderer){renderer.setPixelRatio(dpr);renderer.setSize(r.width,r.height,false)}
+  if(post){post.composer.setPixelRatio(dpr);post.composer.setSize(r.width,r.height);post.bokeh.uniforms.aspect.value=r.width/r.height;post.grade.uniforms.uRes.value.set(r.width*dpr,r.height*dpr)}
+  fx.width=Math.round(r.width*dpr);fx.height=Math.round(r.height*dpr);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();dirty=true;
+}
+new ResizeObserver(resize).observe(stage);resize();
+let lastFrame=-1;
+function tick(ts){
+  if(playing){if(last!=null){t+=(ts-last)/1000;if(t>=T)t%=T}last=ts}
+  const fr=Math.floor(t*24); // film cadence: a new image only every 1/24 s
+  if(dirty||fr!==lastFrame){draw(fr/24);sync();dirty=false;lastFrame=fr}
+  requestAnimationFrame(tick);
+}
+setPlaying(playing);requestAnimationFrame(tick);
+playBtn.addEventListener('click',()=>setPlaying(!playing));
+scrub.addEventListener('input',()=>seek(+scrub.value));
+segs.forEach((s,i)=>s.addEventListener('click',()=>seek(SHOTS[i][0])));
+cards.forEach(c=>{
+  const i=+c.dataset.shot;
+  c.querySelector('.jump').addEventListener('click',()=>{seek(i<0?0:SHOTS[i][0]);setPlaying(true)});
+  const btn=c.querySelector('.copy'),p=c.querySelector('.prompt'),cam=c.querySelector('.cam');
+  btn.addEventListener('click',()=>{
+    const text=$('#styleLine').textContent+'\n\n'+(cam?cam.textContent+'. ':'')+p.textContent+'\n\n'+$('#anchorLine').textContent;
+    const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy prompt',1600)};
+    const fallback=()=>{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(p);sel.removeAllRanges();sel.addRange(rg);btn.textContent='Selected, press Ctrl+C';setTimeout(()=>btn.textContent='Copy prompt',2400)};
+    try{navigator.clipboard.writeText(text).then(done,fallback)}catch(_){fallback()}
+  });
+});
+document.querySelectorAll('.copy-short').forEach(btn=>{
+  const p=btn.closest('li').querySelector('.short');
+  btn.addEventListener('click',()=>{
+    const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy prompt',1600)};
+    const fallback=()=>{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(p);sel.removeAllRanges();sel.addRange(rg);btn.textContent='Selected, press Ctrl+C';setTimeout(()=>btn.textContent='Copy prompt',2400)};
+    try{navigator.clipboard.writeText(p.textContent).then(done,fallback)}catch(_){fallback()}
+  });
+});
+addEventListener('keydown',ev=>{
+  if(ev.target.closest&&ev.target.closest('input,button,textarea'))return;
+  if(ev.code==='Space'){ev.preventDefault();setPlaying(!playing)}
+  else if(ev.key==='ArrowRight')seek(t+.5);else if(ev.key==='ArrowLeft')seek(t-.5);
+});
+})();
+</script>
+
+</body>
+</html>
